@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import MealItem from "./MealItem";
 
 export default function Meals() {
   const [meals, setMeals] = useState([]);
@@ -21,20 +22,8 @@ export default function Meals() {
 
   return (
     <ul id="meals">
-      {meals.map((meals) => {
-        return (
-          <li className="meal-item">
-            <article>
-              <img
-                src={`http://localhost:3000/${meals.image}`}
-                alt="Image of the meal"
-              />
-              <h3>{meals.name}</h3>
-              <div className="meal-item-price">{meals.price}</div>
-              <div className="meal-item-description">{meals.description}</div>
-            </article>
-          </li>
-        );
+      {meals.map((meal) => {
+        return <MealItem key={meal.id} meal={meal} />;
       })}
     </ul>
   );
