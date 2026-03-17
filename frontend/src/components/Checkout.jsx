@@ -5,10 +5,25 @@ import UserProgressContext from "../store/UserProgressContext";
 import CardContext from "../store/CartContext";
 import Button from "./UI/Button";
 import { currencyFormatter } from "../util/formatting";
+import useHttp from "../hooks/useHttp";
+import Error from "./Error";
+
+const requestConfig = {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+};
 
 export default function Checkout() {
-  const { items } = useContext(CardContext);
+  const { items, clearCart } = useContext(CardContext);
   const { progress, hideCheckout } = useContext(UserProgressContext);
+
+  const {
+    data,
+    isLoading: isSending,
+    error,
+    sendRequest,
+    clearData,
+  } = useHttp("http://localhost:3000/orders", requestConfig);
 
   const totalTotal = items.reduce((total, item) => {
     return total + item.quantity * item.price;
@@ -18,25 +33,56 @@ export default function Checkout() {
     hideCheckout();
   };
 
+  const handleFinish = () => {
+    hideCheckout();
+    clearCart();
+    clearData();
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     const fd = new FormData(e.target);
     const customerData = Object.fromEntries(fd.entries());
 
-    await fetch("http://localhost:3000/orders", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
+    sendRequest(
+      JSON.stringify({
         order: {
           items,
           customer: customerData,
         },
       }),
-    });
+    );
   };
+
+  let actions = (
+    <>
+      <Button onClick={handleClose} type="button" textOnly>
+        Close
+      </Button>
+      <Button>Submit Order</Button>
+    </>
+  );
+
+  if (isSending) {
+    actions = <span>Sending order data...</span>;
+  }
+
+  if (data && !error) {
+    return (
+      <Modal open={progress === "checkout"} onClose={handleFinish}>
+        <h2>Success!</h2>
+        <p>Your orderwas submitted.</p>
+        <p>
+          We will get back to you as soon as possible via email with the next
+          few minutes.
+        </p>
+        <p className="model-actions">
+          <Button onClick={handleFinish}>Okay</Button>
+        </p>
+      </Modal>
+    );
+  }
 
   return (
     <Modal open={progress === "checkout"} onClose={handleClose}>
@@ -50,13 +96,8 @@ export default function Checkout() {
           <Input label="Postal Code" id="postal-code" type="text" />
           <Input label="City" id="city" />
         </div>
-
-        <p className="modal-actions">
-          <Button onClick={handleClose} type="button" textOnly>
-            Close
-          </Button>
-          <Button>Submit Order</Button>
-        </p>
+        {error && <Error title="Failed to send order" message={error} />}
+        <p className="modal-actions">{actions}</p>
       </form>
     </Modal>
   );

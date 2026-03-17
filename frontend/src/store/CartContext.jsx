@@ -4,6 +4,7 @@ const CardContext = createContext({
   items: [],
   addItem: () => {},
   removeItem: () => {},
+  clearCart: () => {},
 });
 
 function cartReducer(state, action) {
@@ -51,6 +52,12 @@ function cartReducer(state, action) {
     return { ...state, items: updatedItems };
   }
 
+  if (action.type === "CLEAR_CART") {
+    return { ...state, items: [] };
+  }
+
+  console.warn;
+
   return state;
 }
 
@@ -67,13 +74,16 @@ export function CartContextProvider({ children }) {
     dispatchCartAction({ type: "REMOVE_ITEM", payload: { id } });
   };
 
+  const clearCart = () => {
+    dispatchCartAction({ type: "CLEAR_CART" });
+  };
+
   const cartContext = {
     items: cart.items,
     addItem,
     removeItem,
+    clearCart,
   };
-
-  console.log(cartContext);
 
   return (
     <CardContext.Provider value={cartContext}>{children}</CardContext.Provider>
