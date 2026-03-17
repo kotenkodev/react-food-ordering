@@ -1,7 +1,15 @@
+import { useContext } from "react";
 import { currencyFormatter } from "../util/formatting";
+import Button from "./UI/Button";
+import CardContext from "../store/CartContext";
 
 export default function MealItem({ meal }) {
+  const { addItem } = useContext(CardContext);
   const image = `http://localhost:3000/${meal.image}`;
+
+  const handleAddMealToCart = () => {
+    addItem(meal);
+  };
 
   return (
     <li className="meal-item">
@@ -15,7 +23,7 @@ export default function MealItem({ meal }) {
           <p className="meal-item-description">{meal.description}</p>
         </div>
         <p className="meal-item-actions">
-          <button>Add to Cart</button>
+          <Button onClick={handleAddMealToCart}>Add to Cart</Button>
         </p>
       </article>
     </li>
