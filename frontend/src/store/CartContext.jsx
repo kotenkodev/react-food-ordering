@@ -37,7 +37,7 @@ function cartReducer(state, action) {
     if (existingItem.quantity === 1) {
       return {
         ...state,
-        items: updatedItems.filter((item) => item.id !== existingCartItemIndex),
+        items: updatedItems.filter((item) => item.id !== action.payload.id),
       };
     } else {
       const existingItem = state.items[existingCartItemIndex];
