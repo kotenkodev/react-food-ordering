@@ -1,24 +1,12 @@
-import { useEffect, useState } from "react";
+import useHttp from "../hooks/useHttp";
 import MealItem from "./MealItem";
 
 export default function Meals() {
-  const [meals, setMeals] = useState([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    const fetchMeals = async () => {
-      try {
-        const response = await fetch("http://localhost:3000/meals");
-        const data = await response.json();
-        setMeals(data);
-      } catch (error) {
-        console.log(error);
-      }
-    };
-
-    fetchMeals();
-  }, []);
+  const {
+    data: meals,
+    isLoading,
+    error,
+  } = useHttp("http://localhost:3000/meals", "GET");
 
   return (
     <ul id="meals">
