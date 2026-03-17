@@ -7,6 +7,7 @@ import Button from "./UI/Button";
 import { currencyFormatter } from "../util/formatting";
 import useHttp from "../hooks/useHttp";
 import Error from "./Error";
+import { useActionState } from "react";
 
 const requestConfig = {
   method: "POST",
@@ -17,13 +18,10 @@ export default function Checkout() {
   const { items, clearCart } = useContext(CardContext);
   const { progress, hideCheckout } = useContext(UserProgressContext);
 
-  const {
-    data,
-    isLoading: isSending,
-    error,
-    sendRequest,
-    clearData,
-  } = useHttp("http://localhost:3000/orders", requestConfig);
+  const { data, error, sendRequest, clearData } = useHttp(
+    "http://localhost:3000/orders",
+    requestConfig,
+  );
 
   const totalTotal = items.reduce((total, item) => {
     return total + item.quantity * item.price;
@@ -39,13 +37,10 @@ export default function Checkout() {
     clearData();
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    const fd = new FormData(e.target);
+  const checkOutAction = async (prevState, fd) => {
     const customerData = Object.fromEntries(fd.entries());
 
-    sendRequest(
+    await sendRequest(
       JSON.stringify({
         order: {
           items,
@@ -54,6 +49,11 @@ export default function Checkout() {
       }),
     );
   };
+
+  const [formState, formAction, isSending] = useActionState(
+    checkOutAction,
+    null,
+  );
 
   let actions = (
     <>
@@ -86,7 +86,7 @@ export default function Checkout() {
 
   return (
     <Modal open={progress === "checkout"} onClose={handleClose}>
-      <form onSubmit={handleSubmit}>
+      <form action={formAction}>
         <h2>Checkout</h2>
         <p>Total Amount: {currencyFormatter.format(totalTotal)}</p>
         <Input label="Full Name" id="name" type="text" />
