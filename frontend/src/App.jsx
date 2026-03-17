@@ -1,13 +1,16 @@
 import Header from "./components/Header";
 import Meals from "./components/Meals";
-import { CartConvextProvider } from "./store/CartContext";
+import { CartContextProvider } from "./store/CartContext";
+import { UserProgressContextProvider } from "./store/UserProgressContext";
 
 function App() {
   return (
-    <CartConvextProvider>
-      <Header />
-      <Meals />
-    </CartConvextProvider>
+    <UserProgressContextProvider>
+      <CartContextProvider>
+        <Header />
+        <Meals />
+      </CartContextProvider>
+    </UserProgressContextProvider>
   );
 }
 
