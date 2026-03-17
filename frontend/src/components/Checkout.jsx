@@ -19,7 +19,7 @@ export default function Checkout() {
   };
 
   return (
-    <Modal open={progress === "checkout"}>
+    <Modal open={progress === "checkout"} onClose={handleClose}>
       <form>
         <h2>Checkout</h2>
         <p>Total Amount: {currencyFormatter.format(totalTotal)}</p>
